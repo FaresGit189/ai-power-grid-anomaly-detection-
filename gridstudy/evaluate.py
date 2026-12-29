@@ -14,7 +14,7 @@ def validate(df, features):
     required = {"grid", "scenario", "label", *features}
     if not required <= set(df):
         raise ValueError("Missing required columns")
-    if not features or set(features) & {"grid", "scenario", "label"}:
+    if not features or set(features) & {"grid", "scenario", "label", "step", "bus", "regime"}:
         raise ValueError("Invalid features")
     if df[["grid","scenario","label"]].isna().any().any():
         raise ValueError("Missing metadata")
@@ -43,20 +43,28 @@ def evaluate(df, features, seed=42):
             "logistic":make_pipeline(SimpleImputer(strategy="median"),StandardScaler(),LogisticRegression(max_iter=2000,class_weight="balanced",random_state=seed)),
             "boosting":make_pipeline(SimpleImputer(strategy="median"),HistGradientBoostingClassifier(random_state=seed)),
             "isolation":make_pipeline(SimpleImputer(strategy="median"),StandardScaler(),IsolationForest(random_state=seed,n_jobs=1))}
+        if "robust_residual" in features:
+            models["robust_hybrid"]=make_pipeline(SimpleImputer(strategy="median"),StandardScaler(),LogisticRegression(max_iter=2000,class_weight="balanced",random_state=seed))
+            models["robust_ablation"]=make_pipeline(SimpleImputer(strategy="median"),StandardScaler(),LogisticRegression(max_iter=2000,class_weight="balanced",random_state=seed))
         for name,model in models.items():
+            selected = [x for x in features if x!="robust_residual"] if name!="robust_hybrid" else features
+            if name=="robust_ablation":
+                selected=["voltage"]
+            if not selected:
+                selected=features
             if name=="isolation":
-                model.fit(fit.loc[fit.label==0,features])
+                model.fit(fit.loc[fit.label==0,selected])
                 score=lambda x: -model.score_samples(x)
             else:
-                model.fit(fit[features],fit.label)
+                model.fit(fit[selected],fit.label)
                 score=lambda x: model.predict_proba(x)[:,1]
-            threshold=float(np.quantile(score(cal.loc[cal.label==0,features]),.95,method="higher"))
-            scores=score(test[features])
+            threshold=float(np.quantile(score(cal.loc[cal.label==0,selected]),.95,method="higher"))
+            scores=score(test[selected])
             pred=(scores>threshold).astype(int)
-            for scenario,group in test.assign(score=scores,pred=pred).groupby("scenario"):
+            for (scenario,regime),group in test.assign(score=scores,pred=pred,regime=test["regime"] if "regime" in test else "default").groupby(["scenario","regime"]):
                 y=group.label
                 p=group.pred
-                rows.append(dict(grid=grid,scenario=scenario,seed=seed,model=name,n=len(y),positives=int(y.sum()),threshold=threshold,precision=precision_score(y,p,zero_division=0),recall=recall_score(y,p,zero_division=0),f1=f1_score(y,p,zero_division=0),fpr=float(p[y==0].mean()) if (y==0).any() else np.nan,ap=average_precision_score(y,group.score) if y.nunique()==2 else np.nan,auc=roc_auc_score(y,group.score) if y.nunique()==2 else np.nan))
+                rows.append(dict(grid=grid,scenario=scenario,regime=regime,seed=seed,model=name,n=len(y),positives=int(y.sum()),threshold=threshold,precision=precision_score(y,p,zero_division=0),recall=recall_score(y,p,zero_division=0),f1=f1_score(y,p,zero_division=0),fpr=float(p[y==0].mean()) if (y==0).any() else np.nan,ap=average_precision_score(y,group.score) if y.nunique()==2 else np.nan,auc=roc_auc_score(y,group.score) if y.nunique()==2 else np.nan))
     return pd.DataFrame(rows)
 
 def main():
