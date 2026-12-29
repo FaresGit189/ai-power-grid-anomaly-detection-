@@ -15,8 +15,10 @@ jobs:
       - run: pip install -r requirements.txt pandapower==2.14.11
       - run: python -m pytest -q
       - run: python -m gridstudy.simulate
-      - run: python -m gridstudy.evaluate data/benchmark.csv --features voltage peer_residual peer_median
+      - run: python -m gridstudy.evaluate data/benchmark.csv --features voltage peer_residual peer_median robust_residual
       - run: python -m gridstudy.report
+      - run: pip freeze > results/environment.txt
+      - run: sha256sum data/benchmark.csv results/*.csv > results/checksums.txt
       - uses: actions/upload-artifact@v4
         with:
           name: research-results
