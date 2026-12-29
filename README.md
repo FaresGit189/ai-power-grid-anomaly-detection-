@@ -27,7 +27,27 @@ The workflow also records installed dependencies and output checksums. Download 
 
 ## Experiment
 
-Three distribution networks, 24 scenario groups and 40 operating points each. Sparse and dense independent sensor corruption regimes (10% and 30% probabilities). Peer statistics are computed from observed, potentially corrupted measurements, excluding the target sensor. A proposed logistic classifier augments voltage and peer statistics with a median-absolute-deviation normalized residual. Compare with ordinary logistic regression, gradient boosting, isolation forest and voltage-only logistic regression. The ordinary logistic model also serves as the matched normalized-feature ablation. Five split seeds and held-out network testing are used.
+The experiment investigates how effectively machine-learning models detect abnormal voltage sensor measurements when applied to electrical distribution networks that were not encountered during training. It also examines how detection performance changes as a greater proportion of sensor measurements become unreliable.
+
+### Data generation
+
+Voltage measurements are generated through AC power-flow simulations of three established distribution network benchmarks: the IEEE 33-bus network and the CIGRE medium-voltage and low-voltage networks. Each network is evaluated across 24 scenario groups, with 40 operating points per group. Electrical loads are varied to represent different operating conditions.
+
+Two measurement corruption regimes are considered. In the first, each sensor has a 10% probability of producing an abnormal measurement; in the second, this probability increases to 30%. Abnormalities are introduced as additive measurement errors. Statistics derived from other sensors are calculated using the observed measurements, which may themselves contain errors, rather than assuming that reference measurements are always reliable.
+
+### Detection methods
+
+The experiment compares five detector configurations: logistic regression, histogram gradient boosting, isolation forest, a proposed robust-feature logistic classifier, and a voltage-only logistic classifier.
+
+The proposed classifier combines voltage measurements and peer-sensor statistics with a residual normalized by the median absolute deviation of other sensor measurements. This additional feature is intended to capture deviations relative to the dispersion of observed peer voltages. The standard logistic regression and voltage-only configurations provide controlled comparisons for assessing the contribution of the additional features.
+
+### Evaluation methodology
+
+A leave-one-network-out evaluation strategy is used to assess generalization. Models are trained and calibrated using two distribution networks and evaluated on the remaining network. This procedure is repeated until each network has served as the held-out test network.
+
+Training and calibration data are separated by scenario group. Detection thresholds are determined from the 95th percentile of scores for normal calibration measurements, and the evaluation is repeated using five random seeds for the training and calibration splits.
+
+Performance is assessed separately for each network and corruption regime using precision, recall, F1 score, false-positive rate, average precision and the area under the receiver operating characteristic curve (ROC-AUC). Scenario-level bootstrap confidence intervals are reported to characterize uncertainty in the estimated performance within the selected benchmarks.
 
 ## Experimental limitations
 
