@@ -1,5 +1,9 @@
 # Cross-network study protocol
 
+**Research title:** Cross-Network Generalisation and False-Alarm Reliability in AI-Based Anomaly Detection for Power Distribution Systems: The Case of the United States
+
+The US is the intended application context; the experimental benchmark is not US operational telemetry. The [successful expanded run](https://github.com/FaresGit189/ai-power-grid-anomaly-detection-/actions/runs/52594975935) is the reference execution at commit `fcbcc69325d6fb3d745c5099832efd0565c38989`.
+
 ## Design and allocation
 
 The original source pool consists of IEEE 33-bus, CIGRE MV and CIGRE LV. Rural LV (`create_synthetic_voltage_control_lv_network('rural_1')`) and Oberrhein MV (`mv_oberrhein`) are held out of all transfer fitting and transfer source calibration. The within-network arm is a reference comparator and does intentionally fit models on each target's independent fitting groups. No target test data are used in any fitting, selection or calibration.
