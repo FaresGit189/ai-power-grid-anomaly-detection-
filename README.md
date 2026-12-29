@@ -1,8 +1,10 @@
-# AI-powered grid sensor anomaly detection
-
-## Cross-network generalisation and false-alarm reliability
+# Cross-Network Generalisation and False-Alarm Reliability in AI-Based Anomaly Detection for Power Distribution Systems: The Case of the United States
 
 This repository investigates the reliability of AI-based voltage measurement anomaly detection when a detector is transferred to an unfamiliar electricity distribution network. It distinguishes the ability to rank abnormal measurements above normal measurements from the ability to maintain an acceptable false-alarm rate. The experiment also investigates whether limited calibration using verified normal target-network measurements can improve threshold reliability without retraining the detector.
+
+## United States application scope
+
+The United States is the intended application context, not the geographic provenance of the simulated measurements. The study evaluates transferable methods for distribution-grid monitoring; a US-specific case analysis in the manuscript must establish relevance using documented US infrastructure conditions and distinguish prospective benefits from demonstrated simulation outcomes.
 
 ## Research questions
 
@@ -35,7 +37,7 @@ python -m pytest -q
 python -m gridstudy.transfer
 ```
 
-Outputs are written to `results/transfer/`. The GitHub Actions workflow executes the study and records dependency versions, checksums and result files. Consult the Actions run for the commit being used; the updated study must complete successfully before reporting its results.
+Outputs are written to `results/transfer/`. The GitHub Actions workflow executes the study and records dependency versions, checksums and result files. The [completed expanded experiment](https://github.com/FaresGit189/ai-power-grid-anomaly-detection-/actions/runs/52594975935) passed installation, tests, simulation, evaluation, reporting and artifact upload. The evaluated code commit is `fcbcc69325d6fb3d745c5099832efd0565c38989`. Download the `transfer-research-results` archive from that run (expires 29 March 2027) and retain it with the manuscript. The archive contains the benchmark, scenario results, summary, paired contrasts, figure, protocol, environment and checksums. Numerical manuscript claims must be checked against those files. The earlier experiment is exploratory, not independent confirmation.
 
 ## Repository navigation
 
