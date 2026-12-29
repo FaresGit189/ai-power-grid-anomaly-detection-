@@ -29,6 +29,16 @@ The workflow also records installed dependencies and output checksums. Download 
 
 Three distribution networks, 24 scenario groups and 40 operating points each. Sparse and dense independent sensor corruption regimes (10% and 30% probabilities). Peer statistics are computed from observed, potentially corrupted measurements, excluding the target sensor. A proposed logistic classifier augments voltage and peer statistics with a median-absolute-deviation normalized residual. Compare with ordinary logistic regression, gradient boosting, isolation forest and voltage-only logistic regression. The ordinary logistic model also serves as the matched normalized-feature ablation. Five split seeds and held-out network testing are used.
 
-## Limitations
+## Experimental limitations
 
-Simulated measurements, not US utility observations. Additive independent errors only; no temporal faults or coordinated errors. Peer voltage comparisons may be confounded by network topology and nominal operating differences. Calibration pools both corruption regimes. Bootstrap intervals are conditional on selected networks and fitted models. The proposed feature combination is not established as novel. Revised results require verification; the earlier successful run used a different experiment. No operational deployment or nationwide performance claim is made.
+The experiment uses simulated voltage measurements from three established distribution network benchmarks. This controlled setting enables reproducible comparisons across network configurations, although validation using measurements from operating electricity networks would be necessary to establish practical applicability.
+
+Sensor abnormalities are represented by independent additive measurement errors under two corruption regimes. The findings therefore relate to these specific conditions; persistent sensor drift, intermittent faults and coordinated measurement corruption are outside the present experimental scope.
+
+The detection methods use voltage measurements and summary statistics from other sensors. Differences in network topology and normal voltage profiles may affect the transferability of these features between networks. The evaluation examines this issue through held-out network testing, with detection thresholds calibrated using both corruption regimes.
+
+Reported confidence intervals characterize variability across simulated scenarios within the selected benchmarks. They should not be interpreted as estimates of performance across all distribution networks.
+
+## Experimental results
+
+The revised experiment completed successfully in [GitHub Actions run #8](https://github.com/FaresGit189/ai-power-grid-anomaly-detection-/actions/runs/52589259794). The associated results archive contains the generated measurements, scenario-level evaluation metrics, statistical summaries, figures, dependency records and output checksums. The comparison evaluates the relative performance of the selected detection methods; it does not presume that the proposed classifier is superior.
