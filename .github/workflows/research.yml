@@ -1,0 +1,25 @@
+name: Research experiment
+on: [push, workflow_dispatch]
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt pandapower==2.14.11
+      - run: python -m pytest -q
+      - run: python -m gridstudy.simulate
+      - run: python -m gridstudy.evaluate data/benchmark.csv --features voltage peer_residual peer_median
+      - run: python -m gridstudy.report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-results
+          path: |
+            results/
+            data/benchmark.csv
